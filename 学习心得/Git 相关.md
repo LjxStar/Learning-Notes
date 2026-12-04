@@ -23,3 +23,4 @@ git push --force origin main
 ```
 
 
+![[Pasted image 20261204202607.png]]
