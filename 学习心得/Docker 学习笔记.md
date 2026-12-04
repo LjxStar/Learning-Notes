@@ -368,15 +368,15 @@ docker run --network none ...
 
 ### 与 `docker run` 的对应关系
 
-| YAML 字段 | 等价于 |
-| --- | --- |
-| `services` | 顶级元素，每个服务对应一个容器 |
+| YAML 字段          | 等价于                |
+| ---------------- | ------------------ |
+| `services`       | 顶级元素，每个服务对应一个容器    |
 | 服务名（如 `mongodb`） | `--name`，也是容器名的一部分 |
-| `image` | 镜像名 |
-| `environment` | `-e` |
-| `volumes` | `-v` |
-| `ports` | `-p` |
-| `depends_on` | 启动顺序，确保依赖服务先启动 |
+| `image`          | 镜像名                |
+| `environment`    | `-e`               |
+| `volumes`        | `-v`               |
+| `ports`          | `-p`               |
+| `depends_on`     | 启动顺序，确保依赖服务先启动     |
 
 - **网络**：Compose 会自动为每个 Compose 文件创建默认子网，文件中所有容器自动加入，并可通过**服务名**互访。
 
@@ -407,18 +407,15 @@ volumes:
   mongo-data:
 ```
 
-> [!tip] 用服务名访问
-> 服务之间直接用「服务名:端口」访问即可，例如 `mongodb:27017`，无需关心容器内部 IP。
-
 ### 常用命令
 
-| 命令 | 作用 |
-| --- | --- |
-| `docker compose up` | 启动文件内所有服务（自动创建子网与容器） |
-| `docker compose up -d` | 后台运行 |
-| `docker compose down` | 停止并**删除**服务与网络 |
-| `docker compose stop` | 仅停止服务，不删除容器 |
-| `docker compose start` | 启动已停止的服务 |
+| 命令                               | 作用                   |
+| -------------------------------- | -------------------- |
+| `docker compose up`              | 启动文件内所有服务（自动创建子网与容器） |
+| `docker compose up -d`           | 后台运行                 |
+| `docker compose down`            | 停止并**删除**服务与网络       |
+| `docker compose stop`            | 仅停止服务，不删除容器          |
+| `docker compose start`           | 启动已停止的服务             |
 | `docker compose -f <文件名.yml> up` | 指定非标准文件名的 Compose 文件 |
 
 - **适用场景**：个人使用、单机运行的轻量级编排。
@@ -426,48 +423,7 @@ volumes:
 
 ---
 
-## 8. 命令速查
-
-### 镜像
-
-```bash
-docker pull nginx                 # 拉取镜像
-docker images                     # 列出本地镜像
-docker rmi <镜像>                 # 删除镜像
-docker build -t app:1.0 .         # 构建镜像
-docker tag app:1.0 user/app:1.0   # 重命名标签
-docker push user/app:1.0          # 推送
-```
-
-### 容器
-
-```bash
-docker run -d --name web -p 80:80 -v web-data:/data nginx
-
-docker ps                         # 运行中的容器
-docker ps -a                      # 所有容器
-docker logs -f web                # 实时日志
-docker exec -it web sh            # 进入容器
-docker stop web                   # 停止
-docker start web                  # 启动
-docker rm web                     # 删除
-docker inspect web                # 查看详情
-```
-
-### 网络与卷
-
-```bash
-docker network ls                 # 网络列表
-docker network create mynet       # 自定义子网
-docker network rm mynet           # 删除子网
-docker volume ls                  # 卷列表
-docker volume inspect web-data    # 卷详情
-docker volume prune               # 清理无用卷
-```
-
----
-
-## 9. 总结
+## 8. 总结
 
 本笔记覆盖 Docker 的核心概念、各系统安装方法、镜像与容器管理命令、Dockerfile 构建流程、网络模式，以及轻量级编排工具 Docker Compose。抓住「镜像 → 容器 → 网络 → 编排」这条主线，即可覆盖绝大多数日常使用与部署场景。
 
