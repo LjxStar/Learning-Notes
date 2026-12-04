@@ -131,9 +131,6 @@ docker pull n8nio/n8n
 - **功能**：删除本地的 Docker 镜像。
 - **参数**：可指定镜像名称或 ID。
 
-> `docker rm` <容器ID> 为删除容器
-> `-f` 为删除正在运行的容器，强制删除
-
 ### 镜像的 CPU 架构（`--platform`）
 
 - **背景**：镜像是软件，在不同 CPU 架构下（AMD64、ARM64）有不同版本。
@@ -215,16 +212,15 @@ docker pull n8nio/n8n
 
 ### 容器启停与管理
 
-- **`docker ps`**：查看正在运行的容器，输出含 `Container ID`（唯一 ID）、`Image`（基础镜像）、`Names`（容器名）。
-- **`docker ps -a`**：查看所有容器，含运行中与已停止的。
-
-| 命令 | 作用 |
-| --- | --- |
-| `docker stop <ID或名称>` | 停止正在运行的容器 |
-| `docker start <ID或名称>` | 启动已停止的容器 |
-| `docker rm <ID或名称>` | 删除已停止的容器（加 `-f` 可强制删除运行中的） |
-| `docker inspect <ID或名称>` | 查看容器详细配置（输出复杂，可借助 AI 分析） |
-| `docker create <镜像名称>` | 只创建容器不启动，后续用 `docker start` 启动 |
+| 命令                       | 作用                                                             |
+| ------------------------ | -------------------------------------------------------------- |
+| `docker ps`              | 查看正在运行的容器，输出含 `Container ID`（唯一 ID）、`Image`（基础镜像）、`Names`（容器名） |
+| `docker ps -a`           | 查看所有容器，含运行中与已停止的。                                              |
+| `docker stop <ID或名称>`    | 停止正在运行的容器                                                      |
+| `docker start <ID或名称>`   | 启动已停止的容器                                                       |
+| `docker rm <ID或名称>`      | 删除已停止的容器（加 `-f` 可强制删除运行中的）                                     |
+| `docker inspect <ID或名称>` | 查看容器详细配置（输出复杂，可借助 AI 分析）                                       |
+| `docker create <镜像名称>`   | 只创建容器不启动，后续用 `docker start` 启动                                 |
 
 > [!note] 参数会被保留
 > 用 `stop` / `start` 启停容器时，`docker run` 时设置的端口映射、挂载卷、环境变量等都会被 Docker 记录，无需重设。
