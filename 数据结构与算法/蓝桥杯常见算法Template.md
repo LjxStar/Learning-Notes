@@ -1,5 +1,4 @@
 **前缀和**、**差分**、**二分法**、**贪心算法**、**分治算法**、**KMP 算法**。
-[[动态规划常见模版]]
 
 ```java
 public class knapsack_problems {
