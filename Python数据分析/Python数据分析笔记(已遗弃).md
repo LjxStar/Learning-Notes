@@ -1,7 +1,7 @@
 # 一、前置基础和环境搭建
 下载安装包后，双击安装包，可以按默认设置一步步按 Next 按钮就可以。
 在 "Advanced Installation Options" 中
-![[Pasted image 20260905094717.png]]Add installation to my PATH environment variable 建议不要勾选。
+![[anaconda安装.png]]Add installation to my PATH environment variable 建议不要勾选。
 如果勾选会直接把 Anaconda 加到系统环境变量，可能会与电脑其他 Python 版本冲突。
 
 安装完后可打开 **Windows开始菜单**，在程序列表找到文件夹：**anaconda 3**，点开，选择：
@@ -31,7 +31,7 @@ conda install numpy
 conda remove -n env_name --all
 ```
 另一种是在图形界面 Anaconda Navigator 中操作
-![[Pasted image 20260905100756.png|691]]
+![[anaconda界面.png|691]]
 打开 Anaconda Prompt ，先激活你想要用的虚拟环境，通过 cd 切换到项目位置，输入 jupyter notebook 
 
 # 二、一些小模版
