@@ -860,6 +860,7 @@ systemctl restart nginx     # 重启服务
 systemctl reload nginx      # 重新加载配置，不中断现有连接
 systemctl enable nginx      # 设置开机自启
 systemctl disable nginx     # 取消开机自启
+systemctl is-active apache2 # 查看服务是否启动
 journalctl -u nginx -f      # 实时查看该服务的日志
 ```
 
