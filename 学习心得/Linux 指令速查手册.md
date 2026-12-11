@@ -747,7 +747,9 @@ yum clean all           # 清理缓存
 **（1）dpkg —— 安装 Ubuntu 的 `.deb` 包**
 
 ```bash
-sudo dpkg -i pkg.deb        # 安装；若提示缺少依赖，接着执行 sudo apt -f install
+sudo dpkg -i pkg.deb        # 若提示缺少依赖，接着执行 sudo apt -f install
+
+dpkg -l | grep 包名          # 查询系统是否包含软件包
 ```
 
 **（2）rpm —— 安装 CentOS 的 `.rpm` 包**
