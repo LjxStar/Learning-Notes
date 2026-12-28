@@ -689,12 +689,12 @@ unzip archive.zip -d /data    # 解压到指定目录
 | 选项            | 说明           |
 | ------------- | ------------ |
 | `zip -r`      | 递归压缩目录       |
-| `unzip -l`    | 只列出压缩包内容，不解压 |
 | `unzip -d 目录` | 指定解压目录       |
+| `unzip -l`    | 只列出压缩包内容，不解压 |
 
 > [!tip] 未安装时：Ubuntu 使用 `sudo apt install zip unzip`，CentOS 使用 `yum install zip unzip`。与 Windows 交换文件时优先使用 zip 格式，Windows 可以直接打开。
 
-### 4. gzip —— gz 格式的解压缩
+### 4. gzip/gunzip —— gz 格式的解压缩
 
 ```bash
 gzip app.log          # 压缩为 app.log.gz，原文件会被删除
@@ -702,12 +702,11 @@ gzip -d app.log.gz    # 解压（等价于 gunzip）
 zcat app.log.gz       # 不解压，直接查看内容
 ```
 
-| 选项   | 说明               |
-| ---- | ---------------- |
-| `-d` | 解压，等价于 `gunzip`  |
-| `-r` | 递归压缩目录           |
-| `-k` | 保留原文件            |
-| `-c` | 将结果输出到标准输出，保留原文件 |
+| 选项           | 说明               |
+| ------------ | ---------------- |
+| `gzip -r`    | 递归压缩目录           |
+| `gzip -d 目录` | 解压，等价于 `gunzip`  |
+| `-c`         | 将结果输出到标准输出，保留原文件 |
 
 > [!warning] `gzip` 只能压缩单个文件，且默认会删除原文件。需要打包目录时使用 `tar`。
 
