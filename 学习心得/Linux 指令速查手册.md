@@ -694,7 +694,7 @@ unzip archive.zip -d /data    # 解压到指定目录
 
 > [!tip] 未安装时：Ubuntu 使用 `sudo apt install zip unzip`，CentOS 使用 `yum install zip unzip`。与 Windows 交换文件时优先使用 zip 格式，Windows 可以直接打开。
 
-### 4. gzip —— 压缩单个文件
+### 4. gzip —— gz 格式的解压缩
 
 ```bash
 gzip app.log          # 压缩为 app.log.gz，原文件会被删除
