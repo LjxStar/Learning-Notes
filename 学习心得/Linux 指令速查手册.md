@@ -191,6 +191,7 @@ find /data -type d -name logs                    # 只查找目录
 find / -size +100M 2>/dev/null                   # 查找大于 100M 的文件，并屏蔽权限报错
 find /var/log -name "*.log" -mtime +30           # 查找 30 天前的日志（先预览）
 find /var/log -name "*.log" -mtime +30 -delete   # 确认无误后删除
+find . -name "*.log" -exec rm {} \;              # 删除所有 `.log` 文件，\为截止符
 ```
 
 | 条件                    | 说明                        |
