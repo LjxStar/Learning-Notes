@@ -21,7 +21,7 @@ Servlet 是 Java Web 开发的基石，它是一种运行在服务器端的 Java
 
 Servlet 本质上是一个遵循特定规范的 Java 类，能够接收 HTTP 请求、处理业务逻辑并返回 HTTP 响应。下图展示了 Servlet 在 Web 应用程序中的位置：
 
-![[Pasted image 20261229102151.png]]
+![[Servlet 的定位.png]]
 
 下面是一个简单的 Servlet 示例：
 
