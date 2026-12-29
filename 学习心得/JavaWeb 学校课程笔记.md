@@ -1,7 +1,6 @@
 一、绪论
 1.1 web 技术的演进
-Java Web 技术从 1990 年代至今经历了四个阶段：Web 1.0 的静态页面只能展示固定内容；Web 1.5 时代 JSP/Servlet 实
-现服务器端动态生成 HTML；Web 2.0 借助 AJAX 实现页面局部刷新，大幅提升用户体验；现代 Web 则走向前后端分
+Java Web 技术从 1990 年代至今经历了四个阶段：Web 1.0 的静态页面只能展示固定内容；Web 1.5 时代 JSP/Servlet 实现服务器端动态生成 HTML；Web 2.0 借助 AJAX 实现页面局部刷新，大幅提升用户体验；现代 Web 则走向前后端分
 离，前端框架负责渲染，后端只提供 JSON 数据 API。
 
 | 时期                   | 前端技术                     | 后端技术              | 交互方式        | 核心特点                                       |
@@ -10,3 +9,4 @@ Java Web 技术从 1990 年代至今经历了四个阶段：Web 1.0 的静态页
 | **Web 1.5（2000 年代）** | HTML + 少量 JS             | JSP / Servlet     | 表单提交刷新      | 服务器动态生成 HTML，可实现个性化内容；但每次请求仍刷新整页，用户体验有限    |
 | **Web 2.0（2010 年代）** | HTML / CSS / JS + jQuery | Spring MVC        | AJAX 局部刷新   | 异步交互、RIA；页面无需整体重载即可与服务器通信，前端逻辑逐渐重要         |
 | **现代 Web（至今）**       | Vue / React / Angular    | Spring Boot / 微服务 | API 接口、JSON | 前后端分离、SPA；前端负责页面渲染，后端只提供 JSON 数据接口，可独立开发部署 |
+虽然 JSP/Servlet 技术发展较早，但学习 JSP 和 Servlet 技术仍有其一定的价值。
