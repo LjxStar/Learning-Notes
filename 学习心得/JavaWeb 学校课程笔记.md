@@ -254,3 +254,101 @@ public class RedirectDemoServlet extends HttpServlet {
     }
 }
 ```
+
+2.5 Session 会话管理
+HTTP 协议是无状态的，这意味着每次请求都是独立的，服务器无法识别多个请求是否来自同一个客户端。为了解决这个问题，Servlet 提供了 Session 机制。
+
+1. 登录
+Session 通过在服务器端保存用户状态信息，并为每个用户分配一个唯一的 Session ID，通过 Cookie 传递给客户端。
+```java
+@WebServlet("/login")
+public class LoginServlet extends HttpServlet {
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String username = request.getParameter("username");
+        String password = request.getParameter("password");
+
+        // 验证用户名密码
+        if ("admin".equals(username) && "123456".equals(password)) {
+
+            // 获取 Session
+            HttpSession session = request.getSession();
+
+            // 在 Session 中保存用户信息
+            session.setAttribute("username", username);
+            session.setAttribute("loginTime", new java.util.Date());
+
+            // 设置 Session 超时时间（秒），默认 30 分钟
+            session.setMaxInactiveInterval(30 * 60);
+
+            // 跳转至欢迎页面
+            response.sendRedirect("/项目名/welcome");
+
+        } else {
+
+            // 登录失败，转发回登录页并显示错误信息
+            request.setAttribute("error", "用户名或密码错误");
+            request.getRequestDispatcher("/login.jsp").forward(request, response);
+        }
+    }
+}
+```
+2. 校验
+在需要验证用户身份的页面，可以从 Session 中获取用户信息：
+```java
+@WebServlet("/welcome")
+public class WelcomeServlet extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        // 获取 Session，false 表示如果 Session 不存在则不创建
+        HttpSession session = request.getSession(false);
+
+        if (session != null && session.getAttribute("username") != null) {
+
+            String username = (String) session.getAttribute("username");
+            Date loginTime = (Date) session.getAttribute("loginTime");
+
+            response.setContentType("text/html;charset=UTF-8");
+            PrintWriter out = response.getWriter();
+
+            out.println("<html><body>");
+            out.println("<h2>欢迎您，" + username + "！</h2>");
+            out.println("<p>登录时间：" + loginTime + "</p>");
+            out.println("<a href='/项目名/logout'>退出登录</a>");
+            out.println("</body></html>");
+
+        } else {
+
+            // 未登录，重定向到登录页
+            response.sendRedirect("/项目名/login.jsp");
+        }
+    }
+}
+```
+3. 登出
+登出时，需要销毁 Session：
+
+```java
+@WebServlet("/logout")
+public class LogoutServlet extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = request.getSession(false);
+
+        if (session != null) {
+
+            // 使 Session 失效
+            session.invalidate();
+        }
+
+        // 重定向到登录页
+        response.sendRedirect("/项目名/login.jsp");
+    }
+}
+```
