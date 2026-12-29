@@ -392,3 +392,55 @@ public class index_jsp extends HttpJspBase {
     }
 }
 ```
+
+3.1 脚本元素
+
+JSP 提供了三种脚本元素，用于在页面中嵌入 Java 代码：
+
+1. **声明（Declaration）**：使用 `<%! %>` 定义成员变量和方法，这些会被转换成 Servlet 类的成员。
+
+```java
+<%!
+    // 定义成员变量
+    private int visitCount = 0;
+
+    // 定义方法
+    public String getServerInfo() {
+        return getServletConfig().getServletContext().getServerInfo();
+    }
+%>
+
+<p>服务器信息：<%= getServerInfo() %></p>
+```
+
+2. **脚本（Scriptlet）**：使用 `<% %>` 定义 Java 代码块，这些代码会被原样插入到 `_jspService` 方法中。
+
+```java
+<%
+    // 这里的代码在 _jspService 方法中执行
+    String name = request.getParameter("name");
+    if (name == null || name.isEmpty()) {
+        name = "访客";
+    }
+
+    // 可以包含复杂的 Java 逻辑
+    List<String> items = new ArrayList<>();
+    items.add("Java");
+    items.add("Python");
+    items.add("JavaScript");
+%>
+```
+
+3. **表达式（Expression）**：使用 `<%= %>` 输出表达式的值，相当于 `out.print()` 的简化形式。
+
+```java
+<p>您好，<%= name %>！</p>
+<p>当前时间：<%= new java.util.Date() %></p>
+
+<h3>编程语言列表：</h3>
+<ul>
+    <% for (String item : items) { %>
+        <li><%= item %></li>
+    <% } %>
+</ul>
+```
