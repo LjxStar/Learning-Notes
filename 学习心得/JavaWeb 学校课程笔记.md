@@ -10,3 +10,10 @@ Java Web 技术从 1990 年代至今经历了四个阶段：Web 1.0 的静态页
 | **Web 2.0（2010 年代）** | HTML / CSS / JS + jQuery | Spring MVC        | AJAX 局部刷新   | 异步交互、RIA；页面无需整体重载即可与服务器通信，前端逻辑逐渐重要         |
 | **现代 Web（至今）**       | Vue / React / Angular    | Spring Boot / 微服务 | API 接口、JSON | 前后端分离、SPA；前端负责页面渲染，后端只提供 JSON 数据接口，可独立开发部署 |
 虽然 JSP/Servlet 技术发展较早，但学习 JSP 和 Servlet 技术仍有其一定的价值。
+
+二、Servlet 核心技术与生命周期
+
+Servlet 是 Java Web 开发的基石，它是一种运行在服务器端的 Java 程序，专门用于处理客户端请求并生成动态响应
+
+2.1 什么是 Servlet
+Servlet 本质上是一个 Java 类，它遵循特定的规范，能够接收 HTTP 请求、处理业务逻辑、并返回 HTTP 响应。我们可以将 Servlet 理解为服务器端的 Applet，它在 Web 容器中运行，由容器负责它的生命周期管理。
