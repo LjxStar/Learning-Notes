@@ -132,10 +132,11 @@ public class LifecycleServlet extends HttpServlet {
 ```
 
 2.3 Http 响应对象
+
 HttpServletRequest 和 HttpServletResponse 是 Servlet 处理请求和生成响应的核心。
 
 2.3.1 HttpServletRequest
-HttpServletRequest 封装了客户端请求的所有信息，包括请求参数、请求头、请求方法等。[Servlet 客户端 HTTP 请求](https://www.runoob.com/servlet/servlet-client-request.html)
+**HttpServletRequest** 封装了客户端请求的所有信息，包括请求参数、请求头、请求方法等。[Servlet 客户端 HTTP 请求](https://www.runoob.com/servlet/servlet-client-request.html)
 
 下面是关于 HttpServletRequest 的基本演示：
 
@@ -180,7 +181,9 @@ public class RequestInfoServlet extends HttpServlet {
 ```
 
 2.3.2 HttpServletResponse
-HttpServletResponse 用于构建响应，可以设置响应状态码、响应头，并输出响应内容：[Servlet 服务器 HTTP 响应](https://www.runoob.com/servlet/servlet-server-response.html)
+**HttpServletResponse** 用于构建响应，可以设置响应状态码、响应头，并输出响应内容：[Servlet 服务器 HTTP 响应](https://www.runoob.com/servlet/servlet-server-response.html)
+
+下面是关于 HttpServletResponse 的基本演示：
 
 ```java
 @WebServlet("/response-demo")
@@ -208,6 +211,46 @@ public class ResponseDemoServlet extends HttpServlet {
         out.println("<h2>响应示例</h2>");
         out.println("<p>这是一个成功的响应</p>");
         out.println("</body></html>");
+    }
+}
+```
+
+2.4 请求转发与重定向
+请求转发和重定向是页面跳转的两种方式，它们有本质的区别：
+
+**请求转发（forward）**：服务器内部的跳转，整个过程在服务器内部完成，浏览器不知道发生了跳转，地址栏不会改变。转发可以共享同一个 request 对象中的数据。
+
+```java
+@WebServlet("/forward-demo")
+public class ForwardDemoServlet extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        // 在 request 中设置属性，转发后可以获取
+        request.setAttribute("message", "这是转发传递的消息");
+
+        // 获取 RequestDispatcher 并转发
+        RequestDispatcher dispatcher = request.getRequestDispatcher("/target.jsp");
+        dispatcher.forward(request, response);
+    }
+}
+```
+
+**重定向（redirect）**：服务器返回 302 状态码和一个新的 URL，浏览器收到响应后，自动向新 URL 发送请求。重定向会导致浏览器地址栏变化，并且是两次独立的请求，不能共享 request 中的数据。
+
+```java
+@WebServlet("/redirect-demo")
+public class RedirectDemoServlet extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        // 重定向到另一个 Servlet
+        response.sendRedirect("/<project_name>/target-servlet");
+
+        // 或者重定向到外部网站
+        // response.sendRedirect("https://www.example.com");
     }
 }
 ```
