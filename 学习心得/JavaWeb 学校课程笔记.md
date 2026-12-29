@@ -62,4 +62,76 @@ Servlet 生命周期可被定义为从创建直到毁灭的整个过程。以下
 - Servlet 销毁前调用 **destroy()** 方法。
 - Servlet 由 JVM 的垃圾回收器进行垃圾回收。
 
-2.2.1
+2.2.1 `init()` 方法
+Servlet 第一次被访问时，容器会创建 Servlet 实例，并调用 `init()` 方法进行初始化。`init()` 方法在整个生命周期中只会被调用一次。我们可以在此方法中执行一些一次性初始化工作，如建立数据库连接、加载配置文件等。
+
+```java
+@WebServlet("/lifecycle")
+public class LifecycleServlet extends HttpServlet {
+
+    private String initParam;
+
+    // 初始化阶段：只执行一次
+    @Override
+    public void init() throws ServletException {
+        initParam = getServletConfig().getInitParameter("message");
+        System.out.println("init() 执行，初始化参数：" + initParam);
+    }
+}
+```
+
+2.2.2 `service()` 方法
+
+```java
+@WebServlet("/lifecycle")
+public class LifecycleServlet extends HttpServlet {
+
+    // 服务阶段：每次请求都会执行
+    @Override
+    protected void service(HttpServletRequest request,
+                          HttpServletResponse response)
+            throws ServletException, IOException {
+
+        System.out.println("service() 执行，请求方式：" + request.getMethod());
+
+        // 可以在这里统一处理请求
+        response.setContentType("text/html;charset=UTF-8");
+        PrintWriter out = response.getWriter();
+
+        out.println("<!DOCTYPE html>");
+        out.println("<html lang=\"zh-CN\">");
+        out.println("<head>");
+        out.println("    <meta charset=\"UTF-8\">");
+        out.println("    <title>Servlet 生命周期</title>");
+        out.println("</head>");
+        out.println("<body>");
+        out.println("<h1>service() 被调用了</h1>");
+        out.println("<p>请求方式：" + request.getMethod() + "</p>");
+        out.println("</body>");
+        out.println("</html>");
+    }
+}
+```
+
+当有请求到达时，容器会调用 Servlet 的 `service()` 方法。在 `HttpServlet` 中，service() 方法检查 HTTP 请求类型（GET、POST、PUT、DELETE 等），并在适当的时候调用 doGet、doPost、doPut，doDelete 等方法。
+
+
+2.2.3 `destroy()` 方法
+当有请求到达时，容器会调用 Servlet 的 `service()` 方法。destroy() 方法可以让您的 Servlet 关闭数据库连接、停止后台线程、把 Cookie 列表或点击计数器写入到磁盘，并执行其他类似的清理活动。在调用 destroy() 方法之后，servlet 对象被标记为垃圾回收。
+
+```java
+@WebServlet("/lifecycle")
+public class LifecycleServlet extends HttpServlet {
+
+    // 销毁阶段：只执行一次
+    @Override
+    public void destroy() {
+        System.out.println("destroy() 执行，释放资源");
+    }
+}
+```
+
+2.3 Http 响应体
+HttpServletRequest 和 HttpServletResponse 是 Servlet 处理请求和生成响应的核心。
+HttpServletRequest 封装了客户端请求的所有信息，包括请求参数、请求头、请求方法等。以下代码演示了如何获取
+常见的请求信息：
