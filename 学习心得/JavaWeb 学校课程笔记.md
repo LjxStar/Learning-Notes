@@ -135,7 +135,9 @@ public class LifecycleServlet extends HttpServlet {
 HttpServletRequest 和 HttpServletResponse 是 Servlet 处理请求和生成响应的核心。
 
 2.3.1 HttpServletRequest
-HttpServletRequest 封装了客户端请求的所有信息，包括请求参数、请求头、请求方法等。下面是关于 HttpServletRequest 的基本演示：
+HttpServletRequest 封装了客户端请求的所有信息，包括请求参数、请求头、请求方法等。[Servlet 客户端 HTTP 请求](https://www.runoob.com/servlet/servlet-client-request.html)
+
+下面是关于 HttpServletRequest 的基本演示：
 
 ```java
 @WebServlet("/request-info")
@@ -176,3 +178,7 @@ public class RequestInfoServlet extends HttpServlet {
     }
 }
 ```
+
+2.3.2 HttpServletResponse
+HttpServletResponse 用于构建响应，可以设置响应状态码、响应头，并输出响应内容：[Servlet 服务器 HTTP 响应](https://www.runoob.com/servlet/servlet-server-response.html)
+
