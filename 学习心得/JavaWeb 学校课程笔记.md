@@ -131,7 +131,48 @@ public class LifecycleServlet extends HttpServlet {
 }
 ```
 
-2.3 Http 响应体
+2.3 Http 响应对象
 HttpServletRequest 和 HttpServletResponse 是 Servlet 处理请求和生成响应的核心。
-HttpServletRequest 封装了客户端请求的所有信息，包括请求参数、请求头、请求方法等。以下代码演示了如何获取
-常见的请求信息：
+
+2.3.1 HttpServletRequest
+HttpServletRequest 封装了客户端请求的所有信息，包括请求参数、请求头、请求方法等。下面是关于 HttpServletRequest 的基本演示：
+
+```java
+@WebServlet("/request-info")
+public class RequestInfoServlet extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html;charset=UTF-8");
+        PrintWriter out = response.getWriter();
+
+        // 获取请求行信息
+        out.println("请求方法：" + request.getMethod() + "<br>");
+        out.println("请求URI：" + request.getRequestURI() + "<br>");
+        out.println("请求URL：" + request.getRequestURL() + "<br>");
+        out.println("协议版本：" + request.getProtocol() + "<br>");
+
+        // 获取请求头
+        out.println("User-Agent：" + request.getHeader("User-Agent") + "<br>");
+        out.println("客户端IP：" + request.getRemoteAddr() + "<br>");
+
+        // 获取请求参数
+        String name = request.getParameter("name");
+        String age = request.getParameter("age");
+
+        out.println("参数名：" + (name != null ? name : "未提供") + "<br>");
+        out.println("参数数：" + (age != null ? age : "未提供") + "<br>");
+
+        // 获取所有参数名
+        out.println("<h3>所有参数：</h3>");
+        Enumeration<String> paramNames = request.getParameterNames();
+
+        while (paramNames.hasMoreElements()) {
+            String paramName = paramNames.nextElement();
+            String[] paramValues = request.getParameterValues(paramName);
+            out.println(paramName + "：" + String.join(",", paramValues) + "<br>");
+        }
+    }
+}
+```
