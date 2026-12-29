@@ -15,5 +15,44 @@ Java Web 技术从 1990 年代至今经历了四个阶段：Web 1.0 的静态页
 
 Servlet 是 Java Web 开发的基石，它是一种运行在服务器端的 Java 程序，专门用于处理客户端请求并生成动态响应
 
-2.1 什么是 Servlet
-Servlet 本质上是一个 Java 类，它遵循特定的规范，能够接收 HTTP 请求、处理业务逻辑、并返回 HTTP 响应。我们可以将 Servlet 理解为服务器端的 Applet，它在 Web 容器中运行，由容器负责它的生命周期管理。
+2.1 什么是 Servlet ？
+Servlet 本质上是一个 Java 类，它遵循特定的规范，能够接收 HTTP 请求、处理业务逻辑、并返回 HTTP 响应。下图显示了 Servlet 在 Web 应用程序中的位置：
+
+![[Pasted image 20261229102151.png]]
+
+下面是一个简单的 Servlet 示例：
+
+```java
+@WebServlet("/hello")
+public class HelloServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        // 设置响应内容类型和编码
+        response.setContentType("text/html;charset=UTF-8");
+
+        // 获取字符输出流
+        PrintWriter out = response.getWriter();
+
+        // 输出 HTML 页面
+        out.println("<!DOCTYPE html>");
+        out.println("<html lang=\"zh-CN\">");
+        out.println("<head>");
+        out.println("    <meta charset=\"UTF-8\">");
+        out.println("    <title>Hello Servlet</title>");
+        out.println("</head>");
+        out.println("<body>");
+        out.println("    <h1>Hello, Servlet!</h1>");
+        out.println("    <p>当前时间：" + new Date() + "</p>");
+        out.println("</body>");
+        out.println("</html>");
+    }
+}
+```
+
+在这个例子中， @WebServlet("/hello") 注解将 Servlet 映射到"/hello"路径。当用户访问`http://localhost:8080/项目名/hello` 时，容器的请求，doGet 方法就会被执行。
+
+2.2 Servlet 的生命周期
+Servlet 的生命周期由 Web 容器管理，主要包括三个关键阶段：
