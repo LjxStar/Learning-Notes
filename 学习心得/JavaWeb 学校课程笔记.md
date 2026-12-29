@@ -1,7 +1,6 @@
 一、绪论
-1.1 web 技术的演进
-Java Web 技术从 1990 年代至今经历了四个阶段：Web 1.0 的静态页面只能展示固定内容；Web 1.5 时代 JSP/Servlet 实现服务器端动态生成 HTML；Web 2.0 借助 AJAX 实现页面局部刷新，大幅提升用户体验；现代 Web 则走向前后端分
-离，前端框架负责渲染，后端只提供 JSON 数据 API。
+1.1 Web 技术的演进
+Java Web 技术从 1990 年代至今大致经历了四个阶段：Web 1.0 时代以静态页面为主，只能展示固定内容；Web 1.5 时代通过 JSP/Servlet 在服务器端动态生成 HTML；Web 2.0 时代借助 AJAX 实现页面局部刷新，显著提升了用户体验；现代 Web 则走向前后端分离，前端框架负责页面渲染，后端专注于提供 JSON 数据接口。
 
 | 时期                   | 前端技术                     | 后端技术              | 交互方式        | 核心特点                                       |
 | -------------------- | ------------------------ | ----------------- | ----------- | ------------------------------------------ |
@@ -9,14 +8,14 @@ Java Web 技术从 1990 年代至今经历了四个阶段：Web 1.0 的静态页
 | **Web 1.5（2000 年代）** | HTML + 少量 JS             | JSP / Servlet     | 表单提交刷新      | 服务器动态生成 HTML，可实现个性化内容；但每次请求仍刷新整页，用户体验有限    |
 | **Web 2.0（2010 年代）** | HTML / CSS / JS + jQuery | Spring MVC        | AJAX 局部刷新   | 异步交互、RIA；页面无需整体重载即可与服务器通信，前端逻辑逐渐重要         |
 | **现代 Web（至今）**       | Vue / React / Angular    | Spring Boot / 微服务 | API 接口、JSON | 前后端分离、SPA；前端负责页面渲染，后端只提供 JSON 数据接口，可独立开发部署 |
-虽然 JSP/Servlet 技术发展较早，但学习 JSP 和 Servlet 技术仍有其一定的价值。
+虽然 JSP/Servlet 技术出现得较早，但学习 JSP 和 Servlet 仍然具有一定的价值。
 
-二、Servlet 核心技术与生命周期
+二、Servlet 核心技术
 
-Servlet 是 Java Web 开发的基石，它是一种运行在服务器端的 Java 程序，专门用于处理客户端请求并生成动态响应
+Servlet 是 Java Web 开发的基石，它是一种运行在服务器端的 Java 程序，用于接收客户端请求并生成动态响应。
 
-2.1 什么是 Servlet ？
-Servlet 本质上是一个 Java 类，它遵循特定的规范，能够接收 HTTP 请求、处理业务逻辑、并返回 HTTP 响应。下图显示了 Servlet 在 Web 应用程序中的位置：
+2.1 什么是 Servlet？
+Servlet 本质上是一个遵循特定规范的 Java 类，能够接收 HTTP 请求、处理业务逻辑并返回 HTTP 响应。下图展示了 Servlet 在 Web 应用程序中的位置：
 
 ![[Pasted image 20261229102151.png]]
 
@@ -52,15 +51,15 @@ public class HelloServlet extends HttpServlet {
 }
 ```
 
-在这个例子中， @WebServlet("/hello") 注解将 Servlet 映射到"/hello"路径。当用户访问`http://localhost:8080/项目名/hello` 时，容器的请求，doGet 方法就会被执行。
+在这个例子中，`@WebServlet("/hello")` 注解将该 Servlet 映射到 `/hello` 路径。当用户访问 `http://localhost:8080/项目名/hello` 时，容器会调用对应的 `doGet()` 方法处理请求。
 
 2.2 Servlet 的生命周期
-Servlet 生命周期可被定义为从创建直到毁灭的整个过程。以下是 Servlet 遵循的过程：
+Servlet 的生命周期指的是它从创建到销毁的整个过程，主要包括以下几个阶段：
 
-- Servlet 初始化后调用 **init ()** 方法。
-- Servlet 调用 **service()** 方法来处理客户端的请求。
-- Servlet 销毁前调用 **destroy()** 方法。
-- Servlet 由 JVM 的垃圾回收器进行垃圾回收。
+- Servlet 初始化时调用 **`init()`** 方法。
+- Servlet 调用 **`service()`** 方法处理客户端请求。
+- Servlet 销毁前调用 **`destroy()`** 方法。
+- 最后由 JVM 的垃圾回收器回收 Servlet 对象。
 
 2.2.1 `init()` 方法
 Servlet 第一次被访问时，容器会创建 Servlet 实例，并调用 `init()` 方法进行初始化。`init()` 方法在整个生命周期中只会被调用一次。我们可以在此方法中执行一些一次性初始化工作，如建立数据库连接、加载配置文件等。
@@ -113,11 +112,11 @@ public class LifecycleServlet extends HttpServlet {
 }
 ```
 
-当有请求到达时，容器会调用 Servlet 的 `service()` 方法。在 `HttpServlet` 中，service() 方法检查 HTTP 请求类型（GET、POST、PUT、DELETE 等），并在适当的时候调用 doGet、doPost、doPut，doDelete 等方法。
+当请求到达时，容器会调用 Servlet 的 `service()` 方法。在 `HttpServlet` 中，`service()` 方法会检查 HTTP 请求类型（GET、POST、PUT、DELETE 等），并根据请求方式调用相应的 `doGet()`、`doPost()`、`doPut()`、`doDelete()` 等方法。
 
 
 2.2.3 `destroy()` 方法
-当有请求到达时，容器会调用 Servlet 的 `service()` 方法。destroy() 方法可以让您的 Servlet 关闭数据库连接、停止后台线程、把 Cookie 列表或点击计数器写入到磁盘，并执行其他类似的清理活动。在调用 destroy() 方法之后，servlet 对象被标记为垃圾回收。
+`destroy()` 方法用于在 Servlet 销毁前释放资源，例如关闭数据库连接、停止后台线程、将 Cookie 列表或点击计数器写入磁盘等。`destroy()` 方法执行完成后，Servlet 对象会被标记为可回收状态，等待 JVM 进行垃圾回收。
 
 ```java
 @WebServlet("/lifecycle")
@@ -131,14 +130,14 @@ public class LifecycleServlet extends HttpServlet {
 }
 ```
 
-2.3 Http 响应对象
+2.3 Http 请求与响应对象
 
-HttpServletRequest 和 HttpServletResponse 是 Servlet 处理请求和生成响应的核心。
+`HttpServletRequest` 和 `HttpServletResponse` 是 Servlet 处理请求和生成响应的核心对象。
 
 2.3.1 HttpServletRequest
-**HttpServletRequest** 封装了客户端请求的所有信息，包括请求参数、请求头、请求方法等。[Servlet 客户端 HTTP 请求](https://www.runoob.com/servlet/servlet-client-request.html)
+**HttpServletRequest** 封装了客户端请求的全部信息，包括请求参数、请求头、请求方式等。参考：[Servlet 客户端 HTTP 请求](https://www.runoob.com/servlet/servlet-client-request.html)
 
-下面是关于 HttpServletRequest 的基本演示：
+下面是 `HttpServletRequest` 的基本示例：
 
 ```java
 @WebServlet("/request-info")
@@ -164,8 +163,8 @@ public class RequestInfoServlet extends HttpServlet {
         String name = request.getParameter("name");
         String age = request.getParameter("age");
 
-        out.println("参数名：" + (name != null ? name : "未提供") + "<br>");
-        out.println("参数数：" + (age != null ? age : "未提供") + "<br>");
+        out.println("姓名：" + (name != null ? name : "未提供") + "<br>");
+        out.println("年龄：" + (age != null ? age : "未提供") + "<br>");
 
         // 获取所有参数名
         out.println("<h3>所有参数：</h3>");
@@ -181,9 +180,9 @@ public class RequestInfoServlet extends HttpServlet {
 ```
 
 2.3.2 HttpServletResponse
-**HttpServletResponse** 用于构建响应，可以设置响应状态码、响应头，并输出响应内容：[Servlet 服务器 HTTP 响应](https://www.runoob.com/servlet/servlet-server-response.html)
+**HttpServletResponse** 用于构建响应结果，可以设置响应状态码、响应头以及响应内容。参考：[Servlet 服务器 HTTP 响应](https://www.runoob.com/servlet/servlet-server-response.html)
 
-下面是关于 HttpServletResponse 的基本演示：
+下面是 `HttpServletResponse` 的基本示例：
 
 ```java
 @WebServlet("/response-demo")
@@ -216,9 +215,9 @@ public class ResponseDemoServlet extends HttpServlet {
 ```
 
 2.4 请求转发与重定向
-请求转发和重定向是页面跳转的两种方式，它们有本质的区别：
+请求转发和重定向是实现页面跳转的两种常见方式，但二者有本质区别：
 
-**请求转发（forward）**：服务器内部的跳转，整个过程在服务器内部完成，浏览器不知道发生了跳转，地址栏不会改变。转发可以共享同一个 request 对象中的数据。
+**请求转发（forward）**：属于服务器内部跳转，整个过程在服务器内部完成，浏览器感知不到跳转的发生，地址栏也不会改变。由于转发前后共享同一个 `request` 对象，因此可以在请求中传递数据。
 
 ```java
 @WebServlet("/forward-demo")
@@ -237,7 +236,7 @@ public class ForwardDemoServlet extends HttpServlet {
 }
 ```
 
-**重定向（redirect）**：服务器返回 302 状态码和一个新的 URL，浏览器收到响应后，自动向新 URL 发送请求。重定向会导致浏览器地址栏变化，并且是两次独立的请求，不能共享 request 中的数据。
+**重定向（redirect）**：服务器会返回 302 状态码和新的 URL，浏览器收到响应后会再次向新地址发起请求。因此，重定向会导致地址栏发生变化，而且前后是两次独立的请求，无法共享原来的 `request` 数据。
 
 ```java
 @WebServlet("/redirect-demo")
@@ -256,10 +255,10 @@ public class RedirectDemoServlet extends HttpServlet {
 ```
 
 2.5 Session 会话管理
-HTTP 协议是无状态的，这意味着每次请求都是独立的，服务器无法识别多个请求是否来自同一个客户端。为了解决这个问题，Servlet 提供了 Session 机制。
+HTTP 协议是无状态的，这意味着每次请求都是相互独立的，服务器无法判断多个请求是否来自同一个客户端。为了解决这个问题，Servlet 提供了 Session 机制。
 
 1. 登录
-Session 通过在服务器端保存用户状态信息，并为每个用户分配一个唯一的 Session ID，通过 Cookie 传递给客户端。
+Session 会在服务器端保存用户的状态信息，并为每个用户分配唯一的 Session ID，再通过 Cookie 传递给客户端。
 ```java
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
@@ -296,7 +295,7 @@ public class LoginServlet extends HttpServlet {
 }
 ```
 2. 校验
-在需要验证用户身份的页面，可以从 Session 中获取用户信息：
+在需要验证用户身份的页面中，可以从 Session 中读取用户信息：
 ```java
 @WebServlet("/welcome")
 public class WelcomeServlet extends HttpServlet {
@@ -330,7 +329,7 @@ public class WelcomeServlet extends HttpServlet {
 }
 ```
 3. 登出
-登出时，需要销毁 Session：
+用户退出登录时，需要销毁对应的 Session：
 
 ```java
 @WebServlet("/logout")
