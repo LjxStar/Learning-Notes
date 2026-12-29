@@ -182,3 +182,32 @@ public class RequestInfoServlet extends HttpServlet {
 2.3.2 HttpServletResponse
 HttpServletResponse 用于构建响应，可以设置响应状态码、响应头，并输出响应内容：[Servlet 服务器 HTTP 响应](https://www.runoob.com/servlet/servlet-server-response.html)
 
+```java
+@WebServlet("/response-demo")
+public class ResponseDemoServlet extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        // 设置响应状态码
+        response.setStatus(HttpServletResponse.SC_OK); // 200
+
+        // 设置响应头
+        response.setHeader("Cache-Control", "no-cache");
+        response.setDateHeader("Expires", 0);
+
+        // 设置内容类型和编码
+        response.setContentType("text/html;charset=UTF-8");
+
+        // 重定向到另一个页面
+        // response.sendRedirect("/<project_name>/other-page");
+
+        // 输出内容
+        PrintWriter out = response.getWriter();
+        out.println("<html><body>");
+        out.println("<h2>响应示例</h2>");
+        out.println("<p>这是一个成功的响应</p>");
+        out.println("</body></html>");
+    }
+}
+```
