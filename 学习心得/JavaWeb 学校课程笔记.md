@@ -55,4 +55,11 @@ public class HelloServlet extends HttpServlet {
 在这个例子中， @WebServlet("/hello") 注解将 Servlet 映射到"/hello"路径。当用户访问`http://localhost:8080/项目名/hello` 时，容器的请求，doGet 方法就会被执行。
 
 2.2 Servlet 的生命周期
-Servlet 的生命周期由 Web 容器管理，主要包括三个关键阶段：
+Servlet 生命周期可被定义为从创建直到毁灭的整个过程。以下是 Servlet 遵循的过程：
+
+- Servlet 初始化后调用 **init ()** 方法。
+- Servlet 调用 **service()** 方法来处理客户端的请求。
+- Servlet 销毁前调用 **destroy()** 方法。
+- Servlet 由 JVM 的垃圾回收器进行垃圾回收。
+
+2.2.1
