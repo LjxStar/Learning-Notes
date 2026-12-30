@@ -887,3 +887,240 @@ JSTL 是一组标准标签，用于替代 JSP 中的 Java 代码。使用前需�
 ​  
 <a href="${userUrl}">用户详情</a>  
 <%-- 生成的URL：/项目名/user/detail?id=1001&type=vip --%>
+
+# 六、过滤器与监听器基础
+
+过滤器和监听器是 Servlet 规范中的重要组件，它们能够在请求处理的不同阶段介入，实现横切关注点的功能。
+
+## 6.1 过滤器（Filter）
+
+过滤器是一种可以在请求到达 Servlet 之前，以及在响应返回客户端之前进行拦截处理的组件。它非常适合实现日志记录、编码设置、权限验证等横切关注点。
+
+### 1) Filter 接口
+
+所有过滤器都必须实现 `Filter` 接口（Tomcat 10+ 为 `jakarta.servlet.Filter`，旧版为 `javax.servlet.Filter`），该接口包含三个方法：
+
+public interface Filter {  
+    // 初始化方法，在 Web 应用启动时调用  
+    default public void init(FilterConfig filterConfig) throws ServletException {}  
+​  
+    // 过滤方法，每次请求都会调用  
+    public void doFilter(ServletRequest request, ServletResponse response,  
+                         FilterChain chain) throws IOException, ServletException;  
+​  
+    // 销毁方法，在 Web 应用关闭时调用  
+    default public void destroy() {}  
+}
+
+### 2) 字符编码过滤器示例
+
+这是最常见的过滤器之一，用于统一设置请求和响应的编码：
+
+@WebFilter("/*") // 过滤所有请求  
+public class EncodingFilter implements Filter {  
+    private String encoding = "UTF-8";  
+​  
+    @Override  
+    public void init(FilterConfig filterConfig) throws ServletException {  
+        // 从配置参数中获取编码设置  
+        String paramEncoding = filterConfig.getInitParameter("encoding");  
+        if (paramEncoding != null && !paramEncoding.isEmpty()) {  
+            encoding = paramEncoding;  
+        }  
+        System.out.println("EncodingFilter 初始化，使用编码：" + encoding);  
+    }  
+​  
+    @Override  
+    public void doFilter(ServletRequest request, ServletResponse response,  
+                         FilterChain chain) throws IOException, ServletException {  
+​  
+        // 设置请求编码  
+        request.setCharacterEncoding(encoding);  
+        // 设置响应编码  
+        response.setContentType("text/html;charset=" + encoding);  
+        // 继续执行过滤器链  
+        chain.doFilter(request, response);  
+        System.out.println("请求处理完成，响应已返回");  
+    }  
+​  
+    @Override  
+    public void destroy() {  
+        System.out.println("EncodingFilter 销毁");  
+    }  
+}
+
+> 注：在类的上方标 `@WebFilter("/*")` 表示过滤所有请求；如果不用注解，也可以使用 `web.xml` 配置。
+
+### 3) 登录验证过滤器示例
+
+检查用户是否已登录，未登录则跳转到登录页：
+
+@WebFilter("/admin/*") // 只过滤/admin 路径下的请求  
+public class LoginFilter implements Filter {  
+    private static final Set<String> EXCLUDED_PATHS = new HashSet<>();  
+​  
+    @Override  
+    public void init(FilterConfig filterConfig) throws ServletException {  
+        // 排除登录相关路径  
+        EXCLUDED_PATHS.add("/admin/login");  
+        EXCLUDED_PATHS.add("/admin/login.jsp");  
+        EXCLUDED_PATHS.add("/admin/css/");  
+        EXCLUDED_PATHS.add("/admin/js/");  
+    }  
+​  
+    @Override  
+    public void doFilter(ServletRequest request, ServletResponse response,  
+                         FilterChain chain) throws IOException, ServletException {  
+​  
+        HttpServletRequest req = (HttpServletRequest) request;  
+        HttpServletResponse resp = (HttpServletResponse) response;  
+        String path = req.getRequestURI().substring(req.getContextPath().length());  
+​  
+        // 检查是否为排除路径  
+        for (String excludedPath : EXCLUDED_PATHS) {  
+            if (path.startsWith(excludedPath)) {  
+                chain.doFilter(request, response);  
+                return;  
+            }  
+        }  
+​  
+        // 检查 Session 中是否有用户信息  
+        HttpSession session = req.getSession(false);  
+        if (session == null || session.getAttribute("user") == null) {  
+            // 未登录，跳转到登录页  
+            req.setAttribute("message", "请先登录");  
+            req.getRequestDispatcher("/admin/login.jsp").forward(req, resp);  
+            return;  
+        }  
+​  
+        // 已登录，继续执行  
+        chain.doFilter(request, response);  
+    }  
+​  
+    @Override  
+    public void destroy() {  
+        EXCLUDED_PATHS.clear();  
+    }  
+}
+
+## 6.2 监听器（Listener）
+
+监听器用于监听 Web 应用中的事件，包括应用启动关闭、Session 创建销毁、属性变化等。它可以实现统计在线人数、加载配置文件等功能。
+
+### 1) ServletContextListener
+
+最常用的监听器，在 Web 应用启动和关闭时触发：
+
+@WebListener  
+public class AppContextListener implements ServletContextListener {  
+​  
+    @Override  
+    public void contextInitialized(ServletContextEvent sce) {  
+        ServletContext context = sce.getServletContext();  
+        System.out.println("=== Web 应用启动 ===");  
+        System.out.println("服务器信息：" + context.getServerInfo());  
+        System.out.println("应用上下文路径：" + context.getContextPath());  
+​  
+        // 加载配置文件  
+        String configLocation = context.getInitParameter("configLocation");  
+        if (configLocation != null) {  
+            try {  
+                InputStream is = context.getResourceAsStream(configLocation);  
+                Properties props = new Properties();  
+                props.load(is);  
+                // 将配置存入 application 作用域  
+                context.setAttribute("config", props);  
+                System.out.println("配置文件加载成功");  
+            } catch (Exception e) {  
+                e.printStackTrace();  
+            }  
+        }  
+​  
+        // 初始化数据库连接池  
+        try {  
+            Class.forName("com.mysql.cj.jdbc.Driver");  
+            System.out.println("数据库驱动加载成功");  
+        } catch (ClassNotFoundException e) {  
+            e.printStackTrace();  
+        }  
+​  
+        // 设置应用启动时间  
+        context.setAttribute("startTime", new Date());  
+    }  
+​  
+    @Override  
+    public void contextDestroyed(ServletContextEvent sce) {  
+        System.out.println("=== Web 应用关闭 ===");  
+        ServletContext context = sce.getServletContext();  
+        Date startTime = (Date) context.getAttribute("startTime");  
+        System.out.println("应用运行时长：" +  
+                (new Date().getTime() - startTime.getTime()) / 1000 + "秒");  
+        // 关闭数据库连接池等资源  
+    }  
+}
+
+### 2) HttpSessionListener
+
+用于监听 Session 的创建和销毁，常用于实现在线人数统计：
+
+@WebListener  
+public class OnlineUserListener implements HttpSessionListener {  
+    // 在线人数计数器  
+    private static int onlineCount = 0;  
+​  
+    @Override  
+    public void sessionCreated(HttpSessionEvent se) {  
+        // Session 创建时在线人数加 1  
+        onlineCount++;  
+        HttpSession session = se.getSession();  
+        ServletContext context = session.getServletContext();  
+        // 将在线人数存入 application 作用域  
+        context.setAttribute("onlineCount", onlineCount);  
+        System.out.println("Session 创建，ID：" + session.getId());  
+        System.out.println("当前在线人数：" + onlineCount);  
+    }  
+​  
+    @Override  
+    public void sessionDestroyed(HttpSessionEvent se) {  
+        // Session 销毁时在线人数减 1  
+        onlineCount--;  
+        HttpSession session = se.getSession();  
+        ServletContext context = session.getServletContext();  
+        context.setAttribute("onlineCount", Math.max(onlineCount, 0));  
+        System.out.println("Session 销毁，ID：" + session.getId());  
+        System.out.println("当前在线人数：" + onlineCount);  
+    }  
+}
+
+### 3) ServletRequestListener
+
+监听每个请求的创建和销毁，可以记录请求日志：
+
+@WebListener  
+public class RequestLogListener implements ServletRequestListener {  
+​  
+    @Override  
+    public void requestInitialized(ServletRequestEvent sre) {  
+        HttpServletRequest request = (HttpServletRequest) sre.getServletRequest();  
+        // 记录请求开始时间  
+        long startTime = System.currentTimeMillis();  
+        request.setAttribute("startTime", startTime);  
+​  
+        String remoteAddr = request.getRemoteAddr();  
+        String requestURI = request.getRequestURI();  
+        String method = request.getMethod();  
+​  
+        System.out.println("[" + new Date() + "] 请求开始：" +  
+                method + " " + requestURI + " 来自：" + remoteAddr);  
+    }  
+​  
+    @Override  
+    public void requestDestroyed(ServletRequestEvent sre) {  
+        HttpServletRequest request = (HttpServletRequest) sre.getServletRequest();  
+        Long startTime = (Long) request.getAttribute("startTime");  
+        if (startTime != null) {  
+            long duration = System.currentTimeMillis() - startTime;  
+            System.out.println("[" + new Date() + "] 请求结束，耗时：" + duration + "ms");  
+        }  
+    }  
+}
