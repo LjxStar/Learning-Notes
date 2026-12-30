@@ -13,7 +13,27 @@ Java Web 技术从 1990 年代至今大致经历了四个阶段：Web 1.0 时代
 
 虽然 JSP/Servlet 技术出现得较早，但学习 JSP 和 Servlet 仍然具有一定的价值。
 
-#
+## 1.2 Web 项目结构
+
+一个标准的 Java Web 项目具有特定的目录结构，理解这个结构对于开发和部署至关重要：
+
+```
+项目根目录/  
+├── src/  
+│   └── main/  
+│       ├── java/                 # Java 源代码（Servlet、JavaBean 等）  
+│       ├── resources/            # 配置文件  
+│       └── webapp/               # Web 资源目录  
+│           ├── index.html / *.jsp  
+│           ├── css/、js/、images/  
+│           └── WEB-INF/          # 受保护目录，客户端无法直接访问  
+│               ├── web.xml       # Web 应用配置文件（配置 Servlet、过滤器、监听器等）  
+│               └── lib/          # 项目依赖的 JAR 包  
+└── pom.xml                       # Maven 配置文件
+```
+
+`WEB-INF` 目录是受保护的，客户端无法直接访问其中的资源。`web.xml` 是 Web 应用的配置文件，用于配置 Servlet、过滤器、监听器等组件。
+
 # 二、Servlet 核心技术
 
 Servlet 是 Java Web 开发的基石，它是一种运行在服务器端的 Java 程序，用于接收客户端请求并生成动态响应。
