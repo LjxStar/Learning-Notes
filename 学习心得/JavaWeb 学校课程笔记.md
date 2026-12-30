@@ -466,4 +466,38 @@ JSP 提供了三种脚本元素，用于在页面中嵌入 Java 代码：
 </ul>
 ```
 
-3.2 JSP 指令
+## 3.3 JSP 指令
+
+JSP 指令用于向容器提供编译指令，常见指令包括 `page`、`include` 和 `taglib`。
+
+**page 指令**：用于设置页面的属性，如导入包、设置编码、指定错误页面等。
+
+```
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>  
+<%@ page import="java.util.*, java.text.*" %>  
+​  
+<%@ page errorPage="/error.jsp" %>  
+<%@ page isErrorPage="true" %>  
+​  
+<%@ page session="true" %>  
+<%@ page buffer="8kb" %>  
+<%@ page autoFlush="true" %>  
+<%@ page isThreadSafe="true" %>
+```
+
+**include 指令**：用于在当前页面中包含另一个文件的内容，这种包含是在编译时进行的，称为**静态包含**。
+
+```
+<%-- 包含页面头部 --%>  
+<%@ include file="/common/header.jsp" %>  
+​  
+<%-- 页面主要内容 --%>  
+<div class="content">  
+    <h2>主要内容区域</h2>  
+</div>  
+​  
+<%-- 包含页面底部 --%>  
+<%@ include file="/common/footer.jsp" %>
+```
+
+**taglib 指令**：用于引入标签库（如 JSTL），详见
