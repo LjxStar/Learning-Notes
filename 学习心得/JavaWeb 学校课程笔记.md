@@ -507,10 +507,11 @@ JSP 指令用于向容器提供编译指令，常见指令包括 `page`、`inclu
 
 JSP 提供了 **9 个内置对象**，可以在脚本和表达式中直接使用，无需提前声明。
 
-### 3.4.1 request 对象
+1. request 对象
 
 `request` 对应 `HttpServletRequest`，用于获取请求信息（请求方式、请求头、请求参数等），也可以通过 `setAttribute()` 设置属性，在转发后的页面中获取。
 
+```
 <%  
     String method = request.getMethod();  
     String uri = request.getRequestURI();  
@@ -524,11 +525,13 @@ JSP 提供了 **9 个内置对象**，可以在脚本和表达式中直接使用
 %>  
 <p>请求方式：<%= method %></p>  
 <p>请求 URI：<%= uri %></p>
+```
 
-### 3.4.2 response 对象
+2. response 对象
 
 `response` 对应 `HttpServletResponse`，用于设置响应信息（内容类型、响应头、状态码、重定向等）。
 
+```
 <%  
     // 设置响应类型  
     response.setContentType("text/html;charset=UTF-8");  
@@ -537,11 +540,13 @@ JSP 提供了 **9 个内置对象**，可以在脚本和表达式中直接使用
     // response.sendError(HttpServletResponse.SC_NOT_FOUND, "页面不存在");  
 %>  
 <p>5 秒后将自动跳转到首页</p>
+```
 
-### 3.4.3 session 对象
+3. session 对象
 
 `session` 对应 `HttpSession`，用于管理用户会话，可以在多个请求之间保存用户状态。JSP 中 `session` 已是内置对象，可直接调用其方法（默认由 `page` 指令的 `session="true"` 开启）。
 
+```
 <%  
     // 获取 Session 中的属性  
     String username = (String) session.getAttribute("username");  
@@ -552,11 +557,13 @@ JSP 提供了 **9 个内置对象**，可以在脚本和表达式中直接使用
 %>  
 <p>Session ID：<%= sessionId %></p>  
 <p>用户名：<%= username != null ? username : "未登录" %></p>
+```
 
-### 3.4.4 application 对象
+4. application 对象
 
 `application` 对应 `ServletContext`，代表整个 Web 应用，所有用户共享同一个 `application` 对象，常用于读取应用初始化参数、获取真实路径以及存放全局共享数据。
 
+```
 <%  
     // 获取应用初始化参数  
     String adminEmail = application.getInitParameter("adminEmail");  
@@ -574,11 +581,13 @@ JSP 提供了 **9 个内置对象**，可以在脚本和表达式中直接使用
 <p>应用路径：<%= realPath %></p>  
 <p>管理员邮箱：<%= adminEmail %></p>  
 <p>总访问次数：<%= application.getAttribute("visitCount") %></p>
+```
 
-### 3.4.5 out 对象
+5. out 对象
 
 `out` 对应 `JspWriter`，用于向客户端输出内容，并可以查看缓冲区状态。
 
+```
 <%  
     out.println("<h3>使用 out 对象输出</h3>");  
     int bufferSize = out.getBufferSize();  
@@ -586,11 +595,13 @@ JSP 提供了 **9 个内置对象**，可以在脚本和表达式中直接使用
 %>  
 <p>缓冲区大小：<%= bufferSize %></p>  
 <p>剩余空间：<%= remaining %></p>
+```
 
-### 3.4.6 pageContext 对象
+6. pageContext 对象
 
 `pageContext` 对应 `PageContext`，提供对 JSP 页面所有对象和命名空间的访问，可以获取其他内置对象，也能在四个作用域中存取属性。
 
+```
 <%  
     // 通过 pageContext 获取其他内置对象  
     ServletRequest req = pageContext.getRequest();  
@@ -607,11 +618,13 @@ JSP 提供了 **9 个内置对象**，可以在脚本和表达式中直接使用
     // 查找属性（按 page → request → session → application 顺序）  
     Object msg = pageContext.findAttribute("message");  
 %>
+```
 
-### 3.4.7 config 对象
+7. config 对象
 
 `config` 对应 `ServletConfig`，包含 Servlet 的配置信息，可获取初始化参数和 Servlet 名称。
 
+```
 <%  
     // 获取 Servlet 初始化参数  
     String param = config.getInitParameter("paramName");  
@@ -619,19 +632,23 @@ JSP 提供了 **9 个内置对象**，可以在脚本和表达式中直接使用
     String servletName = config.getServletName();  
 %>  
 <p>Servlet 名称：<%= servletName %></p>
+```
 
-### 3.4.8 page 对象
+8. page 对象
 
 `page` 代表当前 JSP 页面实例，相当于 Java 中的 `this`，实际开发中很少使用。
 
+```
 <%  
     Object currentPage = page;  
 %>
+```
 
-### 3.4.9 exception 对象
+9.exception 对象
 
 `exception` 对应 `Throwable`，仅在错误页面（`<%@ page isErrorPage="true" %>`）中可用，代表未捕获的异常，常用于展示错误信息。
 
+```
 <%@ page isErrorPage="true" %>  
 <%  
     String errorMessage = exception.getMessage();  
@@ -639,3 +656,234 @@ JSP 提供了 **9 个内置对象**，可以在脚本和表达式中直接使用
 %>  
 <h3>发生错误：</h3>  
 <p><%= errorMessage %></p>
+```
+
+# 四、EL 和 JSTL
+
+## 4.1 为什么需要 EL 和 JSTL？
+
+传统 JSP 页面中常混杂大量 Java 脚本：
+
+<%  
+    User user = (User) request.getAttribute("user");  
+    if (user != null) {  
+%>  
+<p>用户名：<%= user.getName() %></p>  
+<%  
+    }  
+%>
+
+这种写法存在明显问题：**页面中混杂大量 Java 代码，难以维护，美工人员看不懂，开发人员也觉得繁琐**。EL（Expression Language）和 JSTL（JSP Standard Tag Library）的出现，就是为了让 JSP 页面回归视图本职，彻底消除页面中的 Java 脚本。
+
+|技术|作用|优势|
+|---|---|---|
+|EL|简化数据访问|无需类型转换，自动处理 null 值，简洁直观|
+|JSTL|替代 Java 脚本|标签化逻辑，页面更干净，易于维护|
+
+> **黄金法则**：JSP 页面中不应该出现任何 Java 脚本（`<% %>`、`<%= %>`、`<%! %>`），所有动态内容都应该通过 EL 和 JSTL 实现。这不仅使页面更美观，也让前后端分工更清晰。
+
+## 4.2 EL 表达式基础
+
+EL（表达式语言）提供了一种简洁的方式来访问 Java 数据，语法为：`${表达式}`。
+
+### 1) 基本语法示例
+
+假设 Servlet 中设置了以下属性：
+
+// Servlet 中的代码  
+request.setAttribute("username", "张三");  
+session.setAttribute("age", 25);  
+application.setAttribute("company", "XX 科技");
+
+在 JSP 中就可以这样获取：
+
+<p>用户名：${username}</p> <%-- 输出：张三 --%>  
+<p>年龄：${age}</p>       <%-- 输出：25 --%>  
+<p>公司：${company}</p>   <%-- 输出：XX科技 --%>
+
+EL 会自动从 `page`、`request`、`session`、`application` 四个作用域中查找属性，无需指定从哪个作用域获取。
+
+### 2) 访问 JavaBean 属性
+
+public class User {  
+    private String name;  
+    private int age;  
+    // getter/setter 省略  
+}  
+​  
+User user = new User();  
+user.setName("李四");  
+user.setAge(30);  
+request.setAttribute("user", user);
+
+<p>姓名：${user.name}</p> <%-- 相当于 user.getName() --%>  
+<p>年龄：${user.age}</p>  <%-- 相当于 user.getAge() --%>
+
+### 3) 访问集合元素
+
+// Servlet 中存入 List 和 Map  
+List<String> cities = Arrays.asList("北京", "上海", "广州");  
+​  
+Map<String, Object> map = new HashMap<>();  
+map.put("key 1", "value 1");  
+map.put("key 2", "value 2");  
+​  
+request.setAttribute("cityList", cities);  
+request.setAttribute("dataMap", map);
+
+<%-- 访问List --%>  
+<p>第一个城市：${cityList[0]}</p> <%-- 输出：北京 --%>  
+​  
+<%-- 访问Map --%>  
+<p>key 1 的值：${dataMap.key 1}</p>     <%-- 输出：value1 --%>  
+<p>key 2 的值：${dataMap["key 2"]}</p>  <%-- 输出：value2 --%>
+
+### 4) EL 内置对象
+
+EL 提供了 11 个内置对象，最常用的有：
+
+|内置对象|作用|示例|
+|---|---|---|
+|`param`|获取请求参数|`${param.username}`|
+|`paramValues`|获取多值参数|`${paramValues.hobby[0]}`|
+|`requestScope`|获取 request 属性|`${requestScope.user}`|
+|`sessionScope`|获取 session 属性|`${sessionScope.cart}`|
+|`applicationScope`|获取 application 属性|`${applicationScope.count}`|
+|`header`|获取请求头|`${header["User-Agent"]}`|
+|`cookie`|获取 Cookie|`${cookie.JSESSIONID.value}`|
+
+<%-- 获取URL参数：http://localhost/hello?name=admin --%>  
+<p>参数 name：${param.name}</p>  
+​  
+<%-- 获取请求头 --%>  
+<p>浏览器信息：${header["User-Agent"]}</p>  
+​  
+<%-- 指定作用域获取属性 --%>  
+<p>request 中的用户：${requestScope.user.name}</p>  
+<p>session 中的购物车：${sessionScope.cart.total}</p>
+
+### 5) EL 运算符
+
+EL 支持常用的算术、关系和逻辑运算符：
+
+<%-- 算术运算 --%>  
+<p>10 + 5 = ${10 + 5}</p> <%-- 15 --%>  
+​  
+<%-- 关系运算 --%>  
+<p>10 > 5 = ${10 > 5}</p> <%-- true --%>  
+<p>是否相等：${username == 'admin'}</p>  
+<p>是否为空：${empty userList}</p> <%-- 判断是否为null或空集合 --%>  
+​  
+<%-- 条件运算（三目运算符） --%>  
+<p>${empty user ? '游客' : user.name}</p>
+
+## 4.3 JSTL 标签库
+
+JSTL 是一组标准标签，用于替代 JSP 中的 Java 代码。使用前需要引入标签库。
+
+4.3.1 引入 JSTL
+
+在 JSP 页面顶部添加：
+
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+
+如果是 Maven 项目，需要在 `pom.xml` 中添加依赖：
+
+<dependency>  
+    <groupId>javax.servlet</groupId>  
+    <artifactId>jstl</artifactId>  
+    <version>1.2</version>  
+</dependency>
+
+4.3.1 核心标签
+1.`<c:out>` 输出
+
+用于输出变量值，可以避免 XSS 攻击（自动转义 HTML）：
+
+<%-- 传统方式 --%>  
+<%= request.getAttribute("username") %>  
+​  
+<%-- JSTL方式 --%>  
+<c:out value="${username}" default="游客" />  
+​  
+<%-- 转义HTML示例 --%>  
+<c:out value="${content}" escapeXml="true" />
+
+2.`<c:set>` 和 `<c:remove>`
+
+设置和移除变量：
+
+<%-- 设置变量 --%>  
+<c:set var="score" value="85" scope="request" />  
+​  
+<%-- 设置JavaBean属性 --%>  
+<c:set target="${user}" property="name" value="王五" />  
+​  
+<%-- 移除变量 --%>  
+<c:remove var="score" scope="request" />
+
+3.`<c:if>` 条件判断
+
+<c:set var="age" value="20" />  
+<c:if test="${age >= 18}">  
+    <p>成年人</p>  
+</c:if>  
+<%-- 没有else，需要配合<c:choose>实现多分支 --%>
+
+4.`<c:choose>` 多分支判断
+
+相当于 Java 中的 `if-else if-else`：
+
+<c:set var="score" value="85" />  
+<c:choose>  
+    <c:when test="${score >= 90}"><p>优秀</p></c:when>  
+    <c:when test="${score >= 75}"><p>良好</p></c:when>  
+    <c:when test="${score >= 60}"><p>及格</p></c:when>  
+    <c:otherwise><p>不及格</p></c:otherwise>  
+</c:choose>
+
+5.`<c:forEach>` 循环遍历
+
+最常用的标签，用于遍历数组、集合、Map 等：
+
+<% // Servlet 中准备数据  
+   List<String> names = Arrays.asList("张三", "李四", "王五");  
+   request.setAttribute("nameList", names);  
+​  
+   Map<String, Object> map = new HashMap<>();  
+   map.put("k 1", "v 1");  
+   map.put("k 2", "v 2");  
+   request.setAttribute("dataMap", map);  
+%>  
+​  
+<%-- 遍历List --%>  
+<ul>  
+    <c:forEach items="${nameList}" var="name" varStatus="status">  
+        <li>${status.index + 1}. ${name}</li> <%-- 输出序号和姓名 --%>  
+    </c:forEach>  
+</ul>  
+​  
+<%-- 遍历Map --%>  
+<table border="1">  
+    <c:forEach items="${dataMap}" var="entry">  
+        <tr><td>${entry.key}</td><td>${entry.value}</td></tr>  
+    </c:forEach>  
+</table>  
+​  
+<%-- 指定范围循环 --%>  
+<c:forEach begin="1" end="10" step="2" var="i">  
+    <p>${i}</p> <%-- 输出：1,3,5,7,9 --%>  
+</c:forEach>
+
+6.`<c:url>` 和 `<c:param>`
+
+用于生成 URL，自动处理重写和转义：
+
+<%-- 生成带参数的URL --%>  
+<c:url value="/user/detail" var="userUrl">  
+    <c:param name="id" value="1001" />  
+    <c:param name="type" value="vip" />  
+</c:url>  
+​  
+<a href="${userUrl}">用户详情</a>  
+<%-- 生成的URL：/项目名/user/detail?id=1001&type=vip --%>
