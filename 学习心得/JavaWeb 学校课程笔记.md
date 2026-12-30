@@ -501,3 +501,141 @@ JSP 指令用于向容器提供编译指令，常见指令包括 `page`、`inclu
 ```
 
 **taglib 指令**：用于引入标签库（如 JSTL），详见
+
+
+## 3.4 JSP 内置对象
+
+JSP 提供了 **9 个内置对象**，可以在脚本和表达式中直接使用，无需提前声明。
+
+### 3.4.1 request 对象
+
+`request` 对应 `HttpServletRequest`，用于获取请求信息（请求方式、请求头、请求参数等），也可以通过 `setAttribute()` 设置属性，在转发后的页面中获取。
+
+<%  
+    String method = request.getMethod();  
+    String uri = request.getRequestURI();  
+    String userAgent = request.getHeader("User-Agent");  
+​  
+    // 获取请求参数  
+    String username = request.getParameter("username");  
+​  
+    // 设置属性，可以在转发后的页面获取  
+    request.setAttribute("message", "来自请求的属性");  
+%>  
+<p>请求方式：<%= method %></p>  
+<p>请求 URI：<%= uri %></p>
+
+### 3.4.2 response 对象
+
+`response` 对应 `HttpServletResponse`，用于设置响应信息（内容类型、响应头、状态码、重定向等）。
+
+<%  
+    // 设置响应类型  
+    response.setContentType("text/html;charset=UTF-8");  
+    // 添加响应头  
+    response.setHeader("Refresh", "5;url=index.jsp");  
+    // response.sendError(HttpServletResponse.SC_NOT_FOUND, "页面不存在");  
+%>  
+<p>5 秒后将自动跳转到首页</p>
+
+### 3.4.3 session 对象
+
+`session` 对应 `HttpSession`，用于管理用户会话，可以在多个请求之间保存用户状态。JSP 中 `session` 已是内置对象，可直接调用其方法（默认由 `page` 指令的 `session="true"` 开启）。
+
+<%  
+    // 获取 Session 中的属性  
+    String username = (String) session.getAttribute("username");  
+    // 设置 Session 属性  
+    session.setAttribute("lastAccess", new java.util.Date());  
+    // 获取 Session ID  
+    String sessionId = session.getId();  
+%>  
+<p>Session ID：<%= sessionId %></p>  
+<p>用户名：<%= username != null ? username : "未登录" %></p>
+
+### 3.4.4 application 对象
+
+`application` 对应 `ServletContext`，代表整个 Web 应用，所有用户共享同一个 `application` 对象，常用于读取应用初始化参数、获取真实路径以及存放全局共享数据。
+
+<%  
+    // 获取应用初始化参数  
+    String adminEmail = application.getInitParameter("adminEmail");  
+    // 获取应用的真实路径  
+    String realPath = application.getRealPath("/");  
+    // 设置应用级属性（所有用户共享，注意并发同步）  
+    synchronized (application) {  
+        Integer count = (Integer) application.getAttribute("visitCount");  
+        if (count == null) {  
+            count = 0;  
+        }  
+        application.setAttribute("visitCount", count + 1);  
+    }  
+%>  
+<p>应用路径：<%= realPath %></p>  
+<p>管理员邮箱：<%= adminEmail %></p>  
+<p>总访问次数：<%= application.getAttribute("visitCount") %></p>
+
+### 3.4.5 out 对象
+
+`out` 对应 `JspWriter`，用于向客户端输出内容，并可以查看缓冲区状态。
+
+<%  
+    out.println("<h3>使用 out 对象输出</h3>");  
+    int bufferSize = out.getBufferSize();  
+    int remaining = out.getRemaining();  
+%>  
+<p>缓冲区大小：<%= bufferSize %></p>  
+<p>剩余空间：<%= remaining %></p>
+
+### 3.4.6 pageContext 对象
+
+`pageContext` 对应 `PageContext`，提供对 JSP 页面所有对象和命名空间的访问，可以获取其他内置对象，也能在四个作用域中存取属性。
+
+<%  
+    // 通过 pageContext 获取其他内置对象  
+    ServletRequest req = pageContext.getRequest();  
+    ServletResponse res = pageContext.getResponse();  
+    HttpSession sess = pageContext.getSession();  
+    ServletContext app = pageContext.getServletContext();  
+​  
+    // 在不同作用域中存取属性  
+    pageContext.setAttribute("message", "page 作用域", PageContext.PAGE_SCOPE);  
+    pageContext.setAttribute("message", "request 作用域", PageContext.REQUEST_SCOPE);  
+    pageContext.setAttribute("message", "session 作用域", PageContext.SESSION_SCOPE);  
+    pageContext.setAttribute("message", "application 作用域", PageContext.APPLICATION_SCOPE);  
+​  
+    // 查找属性（按 page → request → session → application 顺序）  
+    Object msg = pageContext.findAttribute("message");  
+%>
+
+### 3.4.7 config 对象
+
+`config` 对应 `ServletConfig`，包含 Servlet 的配置信息，可获取初始化参数和 Servlet 名称。
+
+<%  
+    // 获取 Servlet 初始化参数  
+    String param = config.getInitParameter("paramName");  
+    // 获取 Servlet 名称  
+    String servletName = config.getServletName();  
+%>  
+<p>Servlet 名称：<%= servletName %></p>
+
+### 3.4.8 page 对象
+
+`page` 代表当前 JSP 页面实例，相当于 Java 中的 `this`，实际开发中很少使用。
+
+<%  
+    Object currentPage = page;  
+%>
+
+### 3.4.9 exception 对象
+
+`exception` 对应 `Throwable`，仅在错误页面（`<%@ page isErrorPage="true" %>`）中可用，代表未捕获的异常，常用于展示错误信息。
+
+<%@ page isErrorPage="true" %>  
+<%  
+    String errorMessage = exception.getMessage();  
+    exception.printStackTrace(new java.io.PrintWriter(out));  
+%>  
+<h3>发生错误：</h3>  
+<p><%= errorMessage %></p>
